@@ -1702,7 +1702,7 @@ async def aiinfn_option_form(self):
                     if f.get("accelerator") in ["fpga"]
                     else "",
                 )
-                for fname, f in FLAVORS.items()
+                for fname, f in sorted(FLAVORS.items(), key=lambda x: int(x[1].get("mem", "0G")[:-1]))
                 if f["public"] or fname in self.get_group_allowed_flavors()
             ],
             images=[dict(name=v, desc=k) for k, v in DEFAULT_JLAB_IMAGES.items()],
