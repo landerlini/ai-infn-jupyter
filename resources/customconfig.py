@@ -1694,7 +1694,7 @@ async def aiinfn_option_form(self):
                 dict(
                     name=fname,
                     desc=f["desc"],
-                    enabled=True,
+                    enabled=f["public"] or fname in self.get_group_allowed_flavors(),
                     default=f.get("default", False),
                     note=gpu_note[f.get("tier", 1)]
                     if f.get("accelerator") in ["gpu"]
@@ -1703,7 +1703,7 @@ async def aiinfn_option_form(self):
                     else "",
                 )
                 for fname, f in sorted(FLAVORS.items(), key=lambda x: int(x[1].get("mem", "0G")[:-1]))
-                if f["public"] or fname in self.get_group_allowed_flavors()
+                if f["public"] or fname in self.get_group_allowed_flavors() or self.check_privilege("admin")
             ],
             images=[dict(name=v, desc=k) for k, v in DEFAULT_JLAB_IMAGES.items()],
         )

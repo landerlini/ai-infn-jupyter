@@ -1,5 +1,5 @@
 cpu-1c4g:
-  desc: "📂 File-system access, only"
+  desc: "📂 1 CPU"
   cpu: 1
   mem: "4G"
   accelerator: none
@@ -8,7 +8,7 @@ cpu-1c4g:
   public: true
 
 cpu-2c12g:
-  desc: "🐢 CPU only"
+  desc: "🐢 2 CPUs"
   cpu: 2
   mem: "12G"
   accelerator: none
@@ -24,19 +24,27 @@ gpu-3c16g:
   public: true
 
 gpu-3c32g:
-  desc: "🐺 GPU 10GB (extended RAM)"
+  desc: "🐺 GPU 10GB (RAM &times;2)"
   cpu: 3
   mem: "32G"
   accelerator: gpu
   tier: 1
   public: false
 
-gpu-8c32g:
+gpu-7c40g:
   desc: "🦁 GPU 16GB"
   cpu: 7
   mem: "40G"
   accelerator: gpu
   tier: 2
+  public: false
+
+cpu-8c64g:
+  desc: "🐢🐢🐢🐢 8 CPUs"
+  cpu: 8
+  mem: "64G"
+  accelerator: none
+  tier: 0
   public: false
 
 gpu-24c128g:
