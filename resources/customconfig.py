@@ -1175,6 +1175,12 @@ class InfnSpawner(KubeSpawner):
             nfs=dict(server=NFS_SERVER_ADDRESS, path=f"/{NFS_VOLUME_PREFIX}/{name}"),
         )
 
+    def external_nfs_volume(self, name, server, path):
+        return dict(
+            name=name.replace("/", "-").replace(".", "-"),
+            nfs=dict(server=server, path=path),
+        )
+
     def nfs_mount(self, name, path, protected=False):
         return dict(
             name=name.replace("/", "-").replace(".", "-"),
@@ -1291,6 +1297,26 @@ class InfnSpawner(KubeSpawner):
                         ),
                     )
                 )
+            if self.check_privilege("hub-nfs"):
+                p = next([g for g in self.user.groups if g.name == "hub-nfs"])
+                groups = p.properties.get("groups", "").split(" ")
+                volumes.append(
+                    self.external_nfs_volume(
+                        name=f"user-{username}",
+                        server="192.168.0.80",
+                        path=f"/user-{username}",
+                    )
+                )
+
+                for group in groups:
+                    if group in [g.name for g in self.user.groups]:
+                        volumes.append(
+                            self.external_nfs_volume(
+                                name=f"shared-{group}",
+                                server="192.168.0.80",
+                                path=f"/shared-{group}",
+                            )
+                        )
 
         return volumes
 
