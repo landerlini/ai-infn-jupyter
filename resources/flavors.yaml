@@ -4,6 +4,7 @@ cpu-1c4g:
   mem: "4G"
   accelerator: none
   tier: 0
+  default: true
   public: true
 
 cpu-2c12g:
