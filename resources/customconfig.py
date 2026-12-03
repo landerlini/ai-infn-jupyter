@@ -1314,7 +1314,7 @@ class InfnSpawner(KubeSpawner):
                         volumes.append(
                             self.external_nfs_volume(
                                 name=f"shared-{group}",
-                                server="192.168.0.80",
+                                server="192.168.1.80",
                                 path=f"/shared-{group}",
                             )
                         )
