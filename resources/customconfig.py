@@ -1303,7 +1303,7 @@ class InfnSpawner(KubeSpawner):
                 groups = p.properties.get("groups", "").split(" ")
                 volumes.append(
                     self.external_nfs_volume(
-                        name=f"user-{username}",
+                        name=f"legacy-{username}",
                         server="192.168.1.80",
                         path=f"/user-{username}",
                     )
@@ -1313,7 +1313,7 @@ class InfnSpawner(KubeSpawner):
                     if group in [g.name for g in self.user.groups]:
                         volumes.append(
                             self.external_nfs_volume(
-                                name=f"shared-{group}",
+                                name=f"legacy-{group}",
                                 server="192.168.1.80",
                                 path=f"/shared-{group}",
                             )
@@ -1414,13 +1414,13 @@ class InfnSpawner(KubeSpawner):
                 p = [g for g in self.user.groups if g.name == "hub-nfs"][0]
                 groups = p.properties.get("groups", "").split(" ")
                 volumes.append(
-                    {'name': f'user-{username}', 'mountPath': f'/{HOME_NAME}/legacy/private', 'readOnly': True}
+                    {'name': f'legacy-{username}', 'mountPath': f'/{HOME_NAME}/legacy/private', 'readOnly': True}
                     )
 
                 for group in groups:
                     if group in [g.name for g in self.user.groups]:
                         volumes.append(
-                            {'name': f'shared-{group}', 'mountPath': f'/{HOME_NAME}/legacy/{group}', 'readOnly': True}
+                            {'name': f'legacy-{group}', 'mountPath': f'/{HOME_NAME}/legacy/{group}', 'readOnly': True}
                             )
 
         return volumes
