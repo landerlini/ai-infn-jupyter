@@ -49,9 +49,17 @@ fpga-3c16g-local:
   image: "quay.io/fpgacourse2025/hackathon2026:0.0.8"
 
 gpu-8c32g:
-  desc: "🖥️ High-performance GPU (8 CPU, 32 GB RAM, GPU)"
+  desc: "🖥️ Mid-performance GPU (8 CPU, 32 GB RAM, GPU)"
   cpu: 8
   mem: "32G"
   accelerator: gpu
   tier: 2
+  public: false
+
+gpu-24c128g:
+  desc: "🖥️ High-performance GPU (28 CPU, 128 GB RAM, GPU)"
+  cpu: 24
+  mem: "128G"
+  accelerator: gpu
+  tier: 4
   public: false
