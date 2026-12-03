@@ -1299,7 +1299,7 @@ class InfnSpawner(KubeSpawner):
                 )
 
             if self.check_privilege("hub-nfs"):
-                p = next([g for g in self.user.groups if g.name == "hub-nfs"])
+                p = [g for g in self.user.groups if g.name == "hub-nfs"][0]
                 groups = p.properties.get("groups", "").split(" ")
                 volumes.append(
                     self.external_nfs_volume(
@@ -1411,7 +1411,7 @@ class InfnSpawner(KubeSpawner):
                 )
             
             if self.check_privilege("hub-nfs"):
-                p = next([g for g in self.user.groups if g.name == "hub-nfs"])
+                p = [g for g in self.user.groups if g.name == "hub-nfs"][0]
                 groups = p.properties.get("groups", "").split(" ")
                 volumes.append(
                     {'name': f'user-{username}', 'mountPath': f'/{HOME_NAME}/legacy/private', 'readOnly': True}
