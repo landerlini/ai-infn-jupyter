@@ -1297,6 +1297,7 @@ class InfnSpawner(KubeSpawner):
                         ),
                     )
                 )
+
             if self.check_privilege("hub-nfs"):
                 p = next([g for g in self.user.groups if g.name == "hub-nfs"])
                 groups = p.properties.get("groups", "").split(" ")
@@ -1408,6 +1409,19 @@ class InfnSpawner(KubeSpawner):
                         readOnly=True,
                     )
                 )
+            
+            if self.check_privilege("hub-nfs"):
+                p = next([g for g in self.user.groups if g.name == "hub-nfs"])
+                groups = p.properties.get("groups", "").split(" ")
+                volumes.append(
+                    {'name': f'user-{username}', 'mountPath': f'/{HOME_NAME}/legacy/private', 'readOnly': True}
+                    )
+
+                for group in groups:
+                    if group in [g.name for g in self.user.groups]:
+                        volumes.append(
+                            {'name': f'shared-{group}', 'mountPath': f'/{HOME_NAME}/legacy/{group}', 'readOnly': True}
+                            )
 
         return volumes
 
