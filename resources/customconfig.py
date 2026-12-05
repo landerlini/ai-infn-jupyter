@@ -169,23 +169,7 @@ if not FLAVORS:
 # Metrics custom token
 METRICS_API_KEY = os.environ.get("JUPYTERHUB_METRICS_API_KEY")
 
-
-# Virtual Kubelet Dispatcher configuration
-ENABLE_VKD = os.environ.get("ENABLE_VKD", "").lower() in ["true", "yes", "y"]
-VKD_SIDECAR_IMAGE = os.environ.get(
-    "VKD_SIDECAR_IMAGE", "harbor.cloud.infn.it/testbed-dm/vkd-dev:v0.0"
-)
-VKD_SIDECAR_NAME = os.environ.get("VKD_SIDECAR_NAME", "vkd")
-VKD_SIDECAR_PULLPOLICY = os.environ.get("VKD_SIDECAR_PULLPOLICY", "IfNotPresent")
-VKD_ADMIN_SERVICE_ACCOUNT = os.environ.get("VKD_ADMIN_SERVICE_ACCOUNT", "vkd-admin")
-VKD_USER_SERVICE_ACCOUNT = os.environ.get("VKD_USER_SERVICE_ACCOUNT", "vkd-user")
-VKD_ADMIN_USER_GROUP = os.environ.get("VKD_ADMIN_USER_GROUP", "vkd")
-VKD_PORT = os.environ.get("VKD_PORT", "8000")
-VKD_IMAGE_BRANCH = os.environ.get("VKD_IMAGE_BRANCH", "main")
-VKD_NAMESPACE = os.environ.get("VKD_NAMESPACE", "vkd")
-
-
-SYSTEM_VOLUMES = json.loads(os.environ.get("SYSTEM_VOLUMES", '["www", "vkd"]'))
+SYSTEM_VOLUMES = json.loads(os.environ.get("SYSTEM_VOLUMES", '["www"]'))
 
 # Resources
 AVAILABLE_CPU = json.loads(os.environ.get("AVAILABLE_CPU", "[1, 2]"))
@@ -1455,75 +1439,6 @@ class InfnSpawner(KubeSpawner):
     #################################################################################
     #### ADDITIONAL SERVICES
     #### -------------------
-
-    @property
-    def service_account(self):
-        if ENABLE_VKD:
-            return (
-                VKD_ADMIN_SERVICE_ACCOUNT
-                if self.check_privilege("vkd")
-                else VKD_USER_SERVICE_ACCOUNT
-            )
-        else:
-            return None
-
-    @property
-    def extra_containers(self):
-        extra_containers = []
-        if ENABLE_VKD:
-            extra_containers.append(
-                self._extra_container_virtual_kubelet_dispatcher,
-            )
-
-        return extra_containers
-
-    @property
-    def _extra_container_virtual_kubelet_dispatcher(self):
-        """
-        Configure a sidecar container for dispatching jobs via kueue,
-        possibly using a virtual kueblet
-        """
-        environment = dict(
-            BRANCH=VKD_IMAGE_BRANCH,
-            INTERVAL="60",
-            JUPYTERHUB_USERNAME=str(self.get_user_name()),
-            JUPYTERHUB_GROUPS=":".join(self.get_user_groups()),
-            ADMIN="true" if self.check_privilege(VKD_ADMIN_USER_GROUP) else "",
-            PORT=str(VKD_PORT),
-            HTTP_PREFIX=f"/user/{self.get_user_name()}/proxy/{VKD_PORT}",
-            NAMESPACE=VKD_NAMESPACE,
-            ORIGIN_NAMESPACE=JHUB_NAMESPACE,
-            ACCELERATOR_MODELS=b64encode(
-                json.dumps(GPU_MODEL_DESCRIPTION).encode("utf-8")
-            ).decode("utf-8"),
-        )
-
-        if JUICEFS_ENABLED and self.check_privilege("juicefs"):
-            environment.update(
-                dict(
-                    JUICEFS_S3_BUCKET=JUICEFS_S3_BUCKET,
-                    JUICEFS_S3_ACCESS_KEY=JUICEFS_S3_ACCESS_KEY,
-                    JUICEFS_S3_SECRET_KEY=JUICEFS_S3_SECRET_KEY,
-                    JUICEFS_METADATA_DB=JUICEFS_METADATA_DB,
-                    JUICEFS_FILESYSTEM_NAME=JUICEFS_FILESYSTEM_NAME,
-                )
-            )
-
-        secrets = dict()
-
-        return dict(
-            name=VKD_SIDECAR_NAME,  # "vkd",
-            imagePullPolicy=VKD_SIDECAR_PULLPOLICY,
-            image=VKD_SIDECAR_IMAGE,  # "landerlini/vk-dispatcher:alpine.0",
-            env=(
-                [dict(name=k, value=v) for k, v in environment.items()]
-                + [dict(name=k, valueFrom=v) for k, v in secrets.items()]
-            ),
-            volumeMounts=[
-                v for v in self.volume_mounts if v["name"] not in ["secret-mask"]
-            ],
-        )
-
 
 ################################################################################
 ## Authentication setup
