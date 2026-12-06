@@ -1442,9 +1442,9 @@ class InfnSpawner(KubeSpawner):
         init_containers = super().init_containers or []
         username = self.get_user_name()
         secret_name = f"{NFS_VOLUME_PREFIX}-{username}-refresh-token"
-        return [
+        init_containers.append(
             {
-                "name": "init-setup",
+                "name": "refresh-token",
                 "image": REFRESH_TOKEN_CONTAINER_IMAGE,
                 "imagePullPolicy": "Always",
                 "restartPolicy": "Always",
@@ -1470,7 +1470,8 @@ class InfnSpawner(KubeSpawner):
                     {"name": "access-token", "mountPath": '/run/secrets/infn.it', "readOnly": False}
                 ],
             }
-        ]
+        )
+        return init_containers
 
 
     #################################################################################
