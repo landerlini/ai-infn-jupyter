@@ -25,3 +25,28 @@ roleRef:
   name: {{ .Release.Name }}-nodels
   apiGroup: rbac.authorization.k8s.io
 
+---
+
+kind: ClusterRole
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: {{ .Release.Name }}-secret-patcher
+rules:
+  - apiGroups: [""]       # "" indicates the core API group
+    resources: ["secrets"]
+    verbs: ["get", "watch", "list", "create", "update", "patch"]
+
+---
+
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: {{ .Release.Name }}-secret-patcher
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Release.Name }}-jhub
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: ClusterRole
+  name: {{ .Release.Name }}-secret-patcher
+  apiGroup: rbac.authorization.k8s.io
