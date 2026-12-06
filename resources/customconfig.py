@@ -1585,6 +1585,7 @@ elif AUTHENTICATOR == "IAM":
         "compute.cancel",
         "compute.modify",
     ]  #'wlcg', 'wlcg.groups']
+    c.GenericOAuthenticator.auth_state_groups_key = "oauth_user.wlcg.groups"
     c.GenericOAuthenticator.username_claim = lambda d: d["preferred_username"].replace(
         "_", ""
     )
