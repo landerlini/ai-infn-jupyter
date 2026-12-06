@@ -403,7 +403,12 @@ class IamAuthenticator(GenericOAuthenticator):
 
     async def update_auth_model(self, auth_model):
         print("update_auth_model", pformat(auth_model))
-        groups = auth_model["auth_state"].get("oauth_user", {}).get("wlcg", {}).get("groups", [])
+        if 'wlcg' in auth_model["auth_state"].get("oauth_user", {}):
+            groups = auth_model["auth_state"].get("oauth_user", {}).get("wlcg", {}).get("groups", [])
+            groups = [g[1:] if g.startswith("/") else g for g in groups]
+        else:
+            groups = auth_model["auth_state"].get("oauth_user", {}).get("groups", [])
+
         auth_model["auth_state"]["oauth_user"] = auth_model["auth_state"].get(
             "oauth_user", {}
         )
