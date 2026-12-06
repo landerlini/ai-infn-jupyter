@@ -1532,7 +1532,7 @@ class InfnSpawner(KubeSpawner):
                     },
                     {
                         "name": "IAM_VK_AUD",
-                        "value": "https",
+                        "value": "https://wlcg.cern.ch/jwt/v1/any",
                     },
                 ],
                 "volumeMounts": [
