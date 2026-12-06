@@ -189,6 +189,10 @@ EVICTABILITY_PRIORITY_THRESHOLD = int(
 ## Slurm
 SLURM_CONF_SERVER = os.environ.get("SLURM_CONF_SERVER", "slurm-controller.slurm:6817")
 
+## Condor
+CONDOR_COLLECTOR_HOST = os.environ.get("CONDOR_COLLECTOR_HOST", "htcondor-overlay-cm.wp6.cloud.infn.it:9618")
+CONDOR_SCHEDD_HOST = os.environ.get("CONDOR_SCHEDD_HOST", "htcondor-overlay-ce1.cloudcnaf")
+
 
 if "JUPYTERHUB_CRYPT_KEY" not in os.environ.keys():
     raise Exception(
@@ -284,6 +288,17 @@ def setup_nfs_user(spawner):
     except ValueError:
         return (500, "Invalid response from NFS server")
 
+
+def setup_condor_environment(spawner):
+    logging.info(
+        f"Setting up CONDOR environment for user {spawner.get_user_name()}"
+    )
+    spawner.environment.update(
+            dict(
+                _CONDOR_COLLECTOR_HOST=CONDOR_COLLECTOR_HOST,
+                _CONDOR_SCHEDD_HOST=CONDOR_SCHEDD_HOST,
+            )
+    )
 
 def setup_slurm_environment(spawner):
     logging.info(
@@ -464,6 +479,8 @@ class IamAuthenticator(GenericOAuthenticator):
 
         if spawner.check_privilege("slurm"):
             setup_slurm_environment(spawner)
+
+        setup_condor_environment(spawner)
 
         # define some environment variables from auth_state
         self.log.info(auth_state)
