@@ -1578,7 +1578,12 @@ elif AUTHENTICATOR == "IAM":
         "email",
         "address",
         "offline_access",
-        "iam",
+        "wlcg",
+        "wlcg.groups",
+        "compute.read",
+        "compute.create",
+        "compute.cancel",
+        "compute.modify",
     ]  #'wlcg', 'wlcg.groups']
     c.GenericOAuthenticator.username_claim = lambda d: d["preferred_username"].replace(
         "_", ""
