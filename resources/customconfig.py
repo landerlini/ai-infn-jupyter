@@ -478,7 +478,7 @@ class IamAuthenticator(GenericOAuthenticator):
                         ),
                         type="Opaque",
                         string_data={
-                            "IAM_TOKEN_ENDPOINT": f"{OAUTH_ENDPOINT}/token".replace('//token', '/token'),
+                            "IAM_TOKEN_ENDPOINT": OAUTH_ENDPOINT.strip("/") + "/token",
                             "IAM_CLIENT_ID": IAM_CLIENT_ID,
                             "IAM_CLIENT_SECRET": IAM_CLIENT_SECRET,
                             "IAM_GRANT_TYPE": "authorization_code",
