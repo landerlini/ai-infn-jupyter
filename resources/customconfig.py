@@ -297,6 +297,7 @@ def setup_condor_environment(spawner):
             dict(
                 _CONDOR_COLLECTOR_HOST=CONDOR_COLLECTOR_HOST,
                 _CONDOR_SCHEDD_HOST=CONDOR_SCHEDD_HOST,
+                BEARER_TOKEN_FILE="/var/run/secrets/infn.it/token",
             )
     )
 
