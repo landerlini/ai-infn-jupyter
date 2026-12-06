@@ -509,7 +509,13 @@ class IamAuthenticator(GenericOAuthenticator):
         
 
         user_info = auth_state[self.user_auth_state_key]
-        iam_groups = auth_state.get("oauth_user", {}).get("groups")
+        iam_groups = [
+            g.lstrip("/") for g in 
+            (
+                auth_state.get("oauth_user", {}).get("groups", []) + 
+                auth_state.get("oauth_user", {}).get("wlcg.groups", [])
+            )
+        ]
 
         allowed_groups = os.environ.get("OAUTH_GROUPS", "").split(" ")
         user_allowed = any([g in allowed_groups for g in iam_groups])
