@@ -1439,6 +1439,7 @@ class InfnSpawner(KubeSpawner):
 
     @property
     def init_containers(self):
+        init_containers = super().init_containers or []
         username = self.get_user_name()
         secret_name = f"{NFS_VOLUME_PREFIX}-{username}-refresh-token"
         return [
