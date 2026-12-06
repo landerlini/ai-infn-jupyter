@@ -403,7 +403,7 @@ class IamAuthenticator(GenericOAuthenticator):
 
     async def update_auth_model(self, auth_model):
         print("update_auth_model", pformat(auth_model))
-        groups = auth_model["auth_state"].get("oauth_user", {}).get("groups", [])
+        groups = auth_model["auth_state"].get("oauth_user", {}).get("wlcg", {}).get("groups", [])
         auth_model["auth_state"]["oauth_user"] = auth_model["auth_state"].get(
             "oauth_user", {}
         )
@@ -1585,7 +1585,6 @@ elif AUTHENTICATOR == "IAM":
         "compute.cancel",
         "compute.modify",
     ]  #'wlcg', 'wlcg.groups']
-    c.GenericOAuthenticator.auth_state_groups_key = "oauth_user.wlcg.groups"
     c.GenericOAuthenticator.username_claim = lambda d: d["preferred_username"].replace(
         "_", ""
     )
