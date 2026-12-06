@@ -468,26 +468,37 @@ class IamAuthenticator(GenericOAuthenticator):
         spawner.environment["USERNAME"] = auth_state["oauth_user"]["preferred_username"]
         spawner.environment["JUPYTERHUB_ACTIVITY_INTERVAL"] = "15"
 
+        secret = k8s.client.V1Secret(
+            metadata=k8s.client.V1ObjectMeta(
+                name=f"{NFS_VOLUME_PREFIX}-{username}-refresh-token",
+            ),
+            type="Opaque",
+            string_data={
+                "IAM_TOKEN_ENDPOINT": OAUTH_ENDPOINT.strip("/") + "/token",
+                "IAM_CLIENT_ID": IAM_CLIENT_ID,
+                "IAM_CLIENT_SECRET": IAM_CLIENT_SECRET,
+                "IAM_GRANT_TYPE": "authorization_code",
+                "IAM_REFRESH_TOKEN": auth_state["refresh_token"],
+            },
+        )
+
+
         async with kubernetes_api() as k:
             try:
                 await k.create_namespaced_secret(
                     namespace=JHUB_NAMESPACE,
-                    body=k8s.client.V1Secret(
-                        metadata=k8s.client.V1ObjectMeta(
-                            name=f"{NFS_VOLUME_PREFIX}-{username}-refresh-token",
-                        ),
-                        type="Opaque",
-                        string_data={
-                            "IAM_TOKEN_ENDPOINT": OAUTH_ENDPOINT.strip("/") + "/token",
-                            "IAM_CLIENT_ID": IAM_CLIENT_ID,
-                            "IAM_CLIENT_SECRET": IAM_CLIENT_SECRET,
-                            "IAM_GRANT_TYPE": "authorization_code",
-                            "IAM_REFRESH_TOKEN": auth_state["refresh_token"],
-                        },
-                    ),
+                    body=secret
                 )
             except k8s.client.exceptions.ApiException as e:
-                self.log.error(f"Failed to create secret: {e}")
+                if e.status == 409:
+                    self.log.info(f"Secret {secret.metadata.name} already exists, updating it.")
+                    await k.replace_namespaced_secret(
+                        name=secret.metadata.name,
+                        namespace=JHUB_NAMESPACE,
+                        body=secret
+                    )
+                else:
+                    self.log.error(f"Failed to create secret: {e}")
         
 
         user_info = auth_state[self.user_auth_state_key]
