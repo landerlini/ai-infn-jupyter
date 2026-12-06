@@ -456,13 +456,35 @@ class IamAuthenticator(GenericOAuthenticator):
 
         # define some environment variables from auth_state
         self.log.info(auth_state)
-        spawner.environment["IAM_SERVER"] = OAUTH_ENDPOINT
-        spawner.environment["IAM_CLIENT_ID"] = IAM_CLIENT_ID
-        spawner.environment["IAM_CLIENT_SECRET"] = IAM_CLIENT_SECRET
-        spawner.environment["ACCESS_TOKEN"] = auth_state["access_token"]
-        spawner.environment["REFRESH_TOKEN"] = auth_state["refresh_token"]
+        # spawner.environment["IAM_SERVER"] = OAUTH_ENDPOINT
+        # spawner.environment["IAM_CLIENT_ID"] = IAM_CLIENT_ID
+        # spawner.environment["IAM_CLIENT_SECRET"] = IAM_CLIENT_SECRET
+        # spawner.environment["ACCESS_TOKEN"] = auth_state["access_token"]
+        # spawner.environment["REFRESH_TOKEN"] = auth_state["refresh_token"]
         spawner.environment["USERNAME"] = auth_state["oauth_user"]["preferred_username"]
         spawner.environment["JUPYTERHUB_ACTIVITY_INTERVAL"] = "15"
+
+        async with kubernetes_api() as k:
+            try:
+                await k.create_namespaced_secret(
+                    namespace=JHUB_NAMESPACE,
+                    body=k8s.client.V1Secret(
+                        metadata=k8s.client.V1ObjectMeta(
+                            name=f"{NFS_VOLUME_PREFIX}-{username}-refresh-token",
+                        ),
+                        type="Opaque",
+                        string_data={
+                            "IAM_TOKEN_ENDPOINT": f"{OAUTH_ENDPOINT}/token".replace('//', '/'),
+                            "IAM_CLIENT_ID": IAM_CLIENT_ID,
+                            "IAM_CLIENT_SECRET": IAM_CLIENT_SECRET,
+                            "IAM_GRANT_TYPE": "authorization_code",
+                            "IAM_REFRESH_TOKEN": auth_state["refresh_token"],
+                        },
+                    ),
+                )
+            except k8s.client.exceptions.ApiException as e:
+                self.log.error(f"Failed to create secret: {e}")
+        
 
         user_info = auth_state[self.user_auth_state_key]
         iam_groups = auth_state.get("oauth_user", {}).get("groups")
@@ -1197,6 +1219,7 @@ class InfnSpawner(KubeSpawner):
             self.empty_volume("secret-mask", size_limit="1M"),
             self.empty_volume("shared-memory", size_limit="32Gi"),
             self.empty_volume("tmp", size_limit="100Gi"),
+            self.empty_volume("access-token", size_limit="1M"),
         ]
 
         if ALLOW_HOST_PATHS_ON_REMOTE:
@@ -1316,6 +1339,7 @@ class InfnSpawner(KubeSpawner):
             },
             {"name": "shared-memory", "mountPath": "/dev/shm", "readOnly": False},
             {"name": "tmp", "mountPath": "/tmp", "readOnly": False},
+            {"name": "access-token", "mountPath": "/run/secrets/infn.it", "readOnly": True},
         ]
 
         if ALLOW_HOST_PATHS_ON_REMOTE:
@@ -1408,6 +1432,87 @@ class InfnSpawner(KubeSpawner):
                             )
 
         return volumes
+
+    @property
+    def init_containers(self):
+        username = self.get_user_name()
+        secret_name = f"{NFS_VOLUME_PREFIX}-{username}-refresh-token"
+        return [
+            {
+                "name": "init-setup",
+                "image": INIT_CONTAINER_IMAGE,
+                "imagePullPolicy": "Always",
+                "restartPolicy": "Always",
+                "command": ["python3", "/opt/refresh.py"],
+                "envFrom": [
+                    {
+                        "secretRef": {
+                            "name": secret_name,
+                        }
+                    }
+                ],
+                "env": [
+                    {
+                        "name": "TOKEN_PATH",
+                        "value": "/run/secrets/infn.it/token",
+                    },
+                    {
+                        "name": "IAM_VK_AUD",
+                        "value": "https",
+                    },
+                ],
+                "volumeMounts": [
+                    {"name": "access-token", "mountPath": '/run/secrets/infn.it', "readOnly": False}
+                ],
+            }
+        ]
+
+
+      - command:                                                                                                                                                                     
+    - python3                                                                                                                                                                    
+    - /opt/refresh.py                                                                                                                                                            
+    env:                                                                                                                                                                         
+    - name: IAM_TOKEN_ENDPOINT                                                                                                                                                   
+      value: https://iam.cloud.infn.it/token                                                                                                                                     
+    - name: IAM_CLIENT_ID                                                                                                                                                        
+      valueFrom:                                                                                                                                                                 
+        secretKeyRef:                                                                                                                                                            
+          key: clientId                                                                                                                                                          
+          name: iam-client                                                                                                                                                       
+    - name: IAM_CLIENT_SECRET                                                                                                                                                    
+      valueFrom:                                                                                                                                                                 
+        secretKeyRef:                                                                                                                                                            
+          key: clientSecret                                                                                                                                                      
+          name: iam-client                                                                                                                                                       
+    - name: IAM_GRANT_TYPE                                                                                                                                                       
+      value: authorization_code                                                                                                                                                  
+    - name: IAM_REFRESH_TOKEN                                                                                                                                                    
+      valueFrom:                                                                                                                                                                 
+        secretKeyRef:                                                                                                                                                            
+          key: refresh_token                                                                                                                                                     
+          name: oidc-authenticator-token                                                                                                                                         
+    - name: IAM_VK_AUD                                                                                                                                                           
+      value: https://wlcg.cern.ch/jwt/v1/any                                                                                                                                     
+    - name: TOKEN_PATH                                                                                                                                                           
+      value: /run/secrets/infn.it/token                                                                                                                                          
+    image: ghcr.io/interlink-hq/interlink/virtual-kubelet-inttw-refresh:0.6.2                                                                                                    
+    imagePullPolicy: IfNotPresent                                                                                                                                                
+    name: refresh-token                                                                                                                                                          
+    resources:                                                                                                                                                                   
+      limits:                                                                                                                                                                    
+        cpu: 200m                                                                                                                                                                
+        memory: 500Mi                                                                                                                                                            
+      requests:                                                                                                                                                                  
+        cpu: 10m                                                                                                                                                                 
+        memory: 100Mi                                                                                                                                                            
+    terminationMessagePath: /dev/termination-log                                                                                                                                 
+    terminationMessagePolicy: File                                                                                                                                               
+    volumeMounts:                                                                                                                                                                
+    - mountPath: /run/secrets/infn.it                                                                                                                                            
+      name: infn-it-token                                                                                                                                                        
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount                                                                                                                   
+      name: kube-api-access-x4kkk                                                                                                                                                
+      readOnly: true                                                                                                                                                             
 
     #################################################################################
     #### INITIALIZATION SCRIPT
