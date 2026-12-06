@@ -142,6 +142,10 @@ DEFAULT_JLAB_IMAGES = json.loads(
         '{"Default image": "harbor.cloud.infn.it/testbed-dm/ai-infn:0.1-pre10"}',
     )
 )
+REFRESH_TOKEN_CONTAINER_IMAGE = os.environ.get(
+    "REFRESH_TOKEN_CONTAINER_IMAGE", 
+    "ghcr.io/interlink-hq/interlink/virtual-kubelet-inttw-refresh:0.6.2"
+)
 FPGA_FORCED_IMAGE = os.environ.get(
     "FPGA_FORCED_IMAGE", "quay.io/fpgacourse2025/hackathon2026:0.0.9"
 )
@@ -1440,7 +1444,7 @@ class InfnSpawner(KubeSpawner):
         return [
             {
                 "name": "init-setup",
-                "image": INIT_CONTAINER_IMAGE,
+                "image": REFRESH_TOKEN_CONTAINER_IMAGE,
                 "imagePullPolicy": "Always",
                 "restartPolicy": "Always",
                 "command": ["python3", "/opt/refresh.py"],
