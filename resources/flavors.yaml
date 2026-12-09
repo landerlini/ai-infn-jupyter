@@ -47,6 +47,14 @@ cpu-8c64g:
   tier: 0
   public: false
 
+gpu-12c64g:
+  desc: "🐘️ GPU 40GB"
+  cpu: 12
+  mem: "64G"
+  accelerator: gpu
+  tier: 3
+  public: false
+
 gpu-24c128g:
   desc: "🐘️ GPU 80GB"
   cpu: 24
