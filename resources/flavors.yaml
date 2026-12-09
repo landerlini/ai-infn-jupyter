@@ -52,7 +52,7 @@ gpu-12c64g:
   cpu: 12
   mem: "64G"
   accelerator: gpu
-  tier: 3
+  tier: 6
   public: false
 
 gpu-24c128g:
@@ -60,5 +60,5 @@ gpu-24c128g:
   cpu: 24
   mem: "128G"
   accelerator: gpu
-  tier: 4
+  tier: 7
   public: false

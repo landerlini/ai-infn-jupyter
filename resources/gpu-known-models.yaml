@@ -86,7 +86,7 @@ models:
     extended_resource: nvidia.com/gpu
     dcgm_names:
      - NVIDIA A100 80GB PCIe (MIG 2g.20gb)
-    tier: 3
+    tier: 4
 
   - name: NVIDIA-A100-80GB-PCIe-MIG-3g.30gb
     short_name: mig-3g.30gb
@@ -99,11 +99,11 @@ models:
     extended_resource: nvidia.com/gpu
     dcgm_names:
      - NVIDIA A100 80GB PCIe (MIG 3g.30gb)
-    tier: 3
+    tier: 5
 
   - name: NVIDIA-A100-80GB-PCIe-MIG-3g.40gb
     short_name: mig-3g.40gb
-    description: nVidia A100 4g MIG partition (40 GB)
+    description: nVidia A100 3g MIG partition (40 GB)
     node_selector:
       nvidia.com/gpu.product: NVIDIA-A100-80GB-PCIe-MIG-3g.40gb
     memory_gb: 40
@@ -112,7 +112,7 @@ models:
     extended_resource: nvidia.com/gpu
     dcgm_names:
      - NVIDIA A100 80GB PCIe (MIG 3g.40gb)
-    tier: 3
+    tier: 6
 
   - name: NVIDIA-A100-80GB-PCIe-MIG-7g.80gb
     short_name: a100
@@ -125,7 +125,7 @@ models:
     extended_resource: nvidia.com/gpu
     dcgm_names:
      - NVIDIA A100 80GB PCIe (MIG 7g.80gb)
-    tier: 4
+    tier: 7
 
   - name: u55c
     short_name: u55c
