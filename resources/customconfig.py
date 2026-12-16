@@ -485,11 +485,6 @@ class IamAuthenticator(GenericOAuthenticator):
 
         # define some environment variables from auth_state
         self.log.info(auth_state)
-        # spawner.environment["IAM_SERVER"] = OAUTH_ENDPOINT
-        # spawner.environment["IAM_CLIENT_ID"] = IAM_CLIENT_ID
-        # spawner.environment["IAM_CLIENT_SECRET"] = IAM_CLIENT_SECRET
-        # spawner.environment["ACCESS_TOKEN"] = auth_state["access_token"]
-        # spawner.environment["REFRESH_TOKEN"] = auth_state["refresh_token"]
         spawner.environment["USERNAME"] = auth_state["oauth_user"]["preferred_username"]
         spawner.environment["JUPYTERHUB_ACTIVITY_INTERVAL"] = "15"
 
