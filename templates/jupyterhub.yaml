@@ -51,8 +51,14 @@ spec:
 
       cookieSecret: {{ .Values.jhubCookieSecret | required "jhubCookieSecret required" }}
 
+    singleuser:
       networkPolicy:
-        enabled: false
+        enabled: true
+        egressAllowRules:
+          cloudMetadataServer: false
+      cloudMetadata:
+        ip: 169.254.169.254
+        blockWithIptables: false
 
       db:
         type: sqlite-pvc

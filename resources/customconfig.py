@@ -1480,35 +1480,6 @@ class InfnSpawner(KubeSpawner):
         secret_name = f"{NFS_VOLUME_PREFIX}-{username}-refresh-token"
         init_containers = [
             {
-                "name": "block-cloud-metadata",
-                "image": "quay.io/jupyterhub/k8s-network-tools:4.3.2",
-                "imagePullPolicy": "IfNotPresent",
-                "command": [
-                    "iptables",
-                    "--append",
-                    "OUTPUT",
-                    "--protocol",
-                    "tcp",
-                    "--destination",
-                    "169.254.169.254",
-                    "--destination-port",
-                    "80",
-                    "--jump",
-                    "DROP",
-                ],
-                "terminationMessagePath": "/dev/termination-log",
-                "terminationMessagePolicy": "File",
-                "securityContext": {
-                    "privileged": True,
-                    "runAsUser": 0,
-                    "capabilities": {
-                        "add": [
-                            "NET_ADMIN"
-                        ]
-                    }
-                }
-            },
-            {
                 "name": "refresh-token",
                 "image": REFRESH_TOKEN_CONTAINER_IMAGE,
                 "imagePullPolicy": "Always",
